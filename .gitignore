@@ -1,0 +1,14 @@
+.env
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+data/queue.json
+data/replies.db
+*.db
+*.db-journal
+*.db-wal
+dist/
+*.egg-info/
+.venv/
+.ruff_cache/

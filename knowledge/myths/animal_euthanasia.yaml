@@ -1,0 +1,13 @@
+key: animal_euthanasia
+title: "If We Stop Farming, Animals Will Suffer"
+examples:
+  - "if everyone went vegan animals would overpopulate"
+  - "cows would go extinct if we stop eating them"
+  - "farm animals need us to survive"
+  - "what happens to all the animals if we go vegan"
+  - "veganism would cause more animal suffering"
+response_type: [wit, socratic, defense]
+sources:
+  - "https://www.sciencedirect.com/science/article/pii/S0168159123001090"
+  - "https://www.mdpi.com/2076-2615/11/4/1006"
+enable_resp: true

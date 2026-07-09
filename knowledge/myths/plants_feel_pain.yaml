@@ -1,0 +1,13 @@
+key: plants_feel_pain
+title: "Plants Feel Pain Myth"
+examples:
+  - "plants feel pain"
+  - "vegan diet kills plants"
+  - "plants have feelings too"
+  - "plants scream when you eat them"
+  - "eating plants is killing"
+response_type: [wit, socratic, fact]
+sources:
+  - "https://www.scientificamerican.com/article/do-plants-think/"
+  - "https://pubmed.ncbi.nlm.nih.gov/32097593/"
+enable_resp: true

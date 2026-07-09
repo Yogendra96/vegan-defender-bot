@@ -1,0 +1,12 @@
+key: meat_tastes_good
+title: "Meat Tastes Good / Personal Choice"
+examples:
+  - "meat tastes too good to give up"
+  - "being vegan is a personal choice"
+  - "I like meat too much"
+  - "vegan food is bland"
+  - "I could never give up cheese"
+  - "you can't make me stop eating meat"
+response_type: [wit, socratic, defense]
+sources: []
+enable_resp: true

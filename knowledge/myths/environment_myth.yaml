@@ -1,0 +1,15 @@
+key: environment_myth
+title: "Animal Agriculture and Climate Change"
+examples:
+  - "animal agriculture doesn't cause climate change"
+  - "cows aren't destroying the planet"
+  - "regenerative grazing is good for climate"
+  - "livestock emissions are natural"
+  - "veganism won't save the planet"
+response_type: [wit, fact]
+sources:
+  - "https://www.fao.org/news/story/en/item/197623/icode/"
+  - "https://www.ipcc.ch/srccl/chapter/summary-for-policymakers/"
+  - "https://ourworldindata.org/co2-and-greenhouse-gas-emissions"
+  - "https://www.nature.com/articles/s43016-021-00225-9"
+enable_resp: true

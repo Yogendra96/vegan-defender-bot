@@ -1,0 +1,14 @@
+key: b12_deficiency
+title: "Vitamin B12 Deficiency"
+examples:
+  - "vegans are b12 deficient"
+  - "b12 deficiency vegan"
+  - "you can't get b12 on a vegan diet"
+  - "vegans need supplements unnatural"
+  - "no natural b12 in plants"
+response_type: [wit, socratic, fact]
+sources:
+  - "https://pubmed.ncbi.nlm.nih.gov/29899081/"
+  - "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9482301/"
+  - "https://www.healthline.com/nutrition/vitamin-b12-injections"
+enable_resp: true

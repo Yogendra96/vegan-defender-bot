@@ -1,0 +1,14 @@
+key: almond_milk_water
+title: "Almond Milk Water Usage"
+examples:
+  - "almond milk uses too much water"
+  - "vegan almond milk water waste"
+  - "dairy uses less water than almond milk"
+  - "almond farming is bad for environment"
+  - "veganism uses more water"
+response_type: [wit, socratic, fact]
+sources:
+  - "https://waterfootprint.org/en/water-footprint/product-water-footprint/"
+  - "https://www.sciencedirect.com/science/article/pii/S0048969718321772"
+  - "https://ourworldindata.org/environmental-impacts-of-food"
+enable_resp: true

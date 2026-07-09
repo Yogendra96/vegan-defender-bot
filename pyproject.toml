@@ -1,0 +1,24 @@
+[project]
+name = "vegan-defender-bot"
+version = "0.1.0"
+description = "Twitter/X bot that defends veganism, animals, and the environment against attacks using witty, socratic, fact-based replies."
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31.0",
+    "sentence-transformers>=2.2.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+vegan-defender = "run:main"
+
+[tool.uv]
+package = true
+
+[dependency-groups]
+dev = [
+    "ruff>=0.1.0",
+    "mypy>=1.7.0",
+]

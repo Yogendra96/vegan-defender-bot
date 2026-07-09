@@ -1,0 +1,15 @@
+key: humans_need_meat
+title: "Humans Need Meat to Survive"
+examples:
+  - "humans need meat to survive"
+  - "human biology requires meat"
+  - "can't survive without meat"
+  - "we evolved to eat meat"
+  - "canine teeth prove we should eat meat"
+  - "our bodies need animal products"
+response_type: [wit, socratic, fact, defense]
+sources:
+  - "https://pubmed.ncbi.nlm.nih.gov/27886704/"
+  - "https://www.academyofnutritionanddietetics.org/about/news-releases/2022-ada-publishes-updated-position-paper-vegan-diets"
+  - "https://www.nature.com/articles/550S87a"
+enable_resp: true

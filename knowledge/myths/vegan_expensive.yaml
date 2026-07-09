@@ -1,0 +1,14 @@
+key: vegan_expensive
+title: "Veganism is Too Expensive"
+examples:
+  - "vegan is expensive"
+  - "can't afford vegan food"
+  - "being vegan costs too much"
+  - "veganism is elitist"
+  - "only rich people can be vegan"
+response_type: [wit, fact]
+sources:
+  - "https://www.oxfordeconomics.com/publication/download/284728"
+  - "https://ourworldindata.org/cheap-vegan"
+  - "https://www.theguardian.com/lifeandstyle/2023/aug/27/vegan-diet-cheaper-than-meat-oxford-study"
+enable_resp: true

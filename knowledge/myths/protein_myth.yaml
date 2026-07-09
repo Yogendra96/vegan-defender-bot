@@ -1,0 +1,14 @@
+key: protein_myth
+title: "Where Do You Get Protein?"
+examples:
+  - "where do you get your protein"
+  - "vegan don't get enough protein"
+  - "plant protein is incomplete"
+  - "need meat for protein"
+  - "vegan protein deficiency"
+response_type: [wit, socratic, fact]
+sources:
+  - "https://pubmed.ncbi.nlm.nih.gov/31021819/"
+  - "https://www.acsh.org/news/2019/03/19/plant-based-diets-meet-protein-requirements-14101"
+  - "https://www.health.harvard.edu/blog/plant-based-protein-benefits-and-sources-202503203530"
+enable_resp: true

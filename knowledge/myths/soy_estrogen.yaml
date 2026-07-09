@@ -1,0 +1,14 @@
+key: soy_estrogen
+title: "Soy Estrogen Myth"
+examples:
+  - "soy estrogen man boobs"
+  - "soy feminizes men"
+  - "tofu contains estrogen"
+  - "soy is bad for men"
+  - "soy makes you gay"
+response_type: [wit, socratic, fact]
+sources:
+  - "https://pubmed.ncbi.nlm.nih.gov/33357648/"
+  - "https://pubmed.ncbi.nlm.nih.gov/19524224/"
+  - "https://www.health.harvard.edu/blog/soy-for-men-whats-the-risk-202205192743"
+enable_resp: true
