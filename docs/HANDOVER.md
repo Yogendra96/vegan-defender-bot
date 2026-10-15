@@ -210,9 +210,11 @@ This was researched and locked in. Summary of `docs/RESEARCH_FINDINGS.md` + `doc
 | GitHub Actions workflow | `.github/workflows/bot.yml` |
 | Setup script | `scripts/setup.sh` runs end-to-end |
 | Lint | `ruff check` → "All checks passed!" |
-| Types | `mypy` → "Success: no issues found in 9 source files" |
-| Git | initialized, 2 commits, pushed to `origin/main` |
-| Docs | SPEC, ARCHITECTURE, ROADMAP, RESEARCH_FINDINGS, HANDOVER |
+| Types | `mypy` → "Success: no issues found in 12 source files" |
+| Tests | `pytest` → 6 passing tests in `tests/` |
+| Git | initialized, clean working tree |
+| Docs | SPEC, ARCHITECTURE, ROADMAP, RESEARCH_FINDINGS, HANDOVER, README, CONTRIBUTING |
+| License | MIT `LICENSE` added |
 
 ### ⏳ Not done
 | Item | Blocker |
@@ -224,8 +226,6 @@ This was researched and locked in. Summary of `docs/RESEARCH_FINDINGS.md` + `doc
 | First live scan | needs key |
 | Auto-post enablement | deliberately deferred |
 | Bot label on X | **compliance gap** — not handled (§15) |
-| `LICENSE` file | referenced by README, **does not exist** (§15) |
-| Tests (`tests/`) | referenced by README/CONTRIBUTING, **do not exist** (§15) |
 
 ---
 
@@ -365,23 +365,9 @@ Change the `0.3` floor in `src/engine.py::match`. Lower = more replies (more fal
 
 ---
 
-## 12. ⚠️ STALE DOCUMENTATION (ACTIVE LANDMINE)
+## 12. DOCUMENTATION STATUS (RESOLVED)
 
-`README.md` and `CONTRIBUTING.md` were written for an **abandoned first design** (Official Twitter API v2 + OAuth 1.0a + `tweepy`). They are **inconsistent with the working code** in these ways:
-
-| README/CONTRIBUTING says | Reality |
-|--------------------------|---------|
-| `TWITTER_API_KEY`, `TWITTER_ACCESS_TOKEN`, etc. | `GETXAPI_KEY`, `X_AUTH_TOKEN` |
-| Twitter Developer Portal + OAuth 1.0a | GetXAPI + browser cookie |
-| Package `vegan_defender_bot/` | Package is `src/` |
-| `python -m vegan_defender_bot.monitor` | `uv run python run.py scan` |
-| Knowledge MD uses `---` frontmatter blocks | Actual format uses `## Title` / `**Type:**` |
-| YAML uses `response_types` / `enable` | Actual keys: `response_type` / `enable_resp` |
-| Mentions `triggers.yaml`, `queue.py`, `database.py`, `history.py`, `tests/` | These do not exist |
-| "Stay within free tier (500 posts/month)" | **Free tier is dead** |
-| `tweepy` credit | Not used; raw `requests` |
-
-**Recommended action:** Either (a) mark both files as historical, (b) rewrite them to match `src/`, or (c) delete `CONTRIBUTING.md` and rewrite `README.md`. Do not let a new agent trust them. Flag this to the owner — it's the single biggest knowledge hazard in the repo.
+`README.md` and `CONTRIBUTING.md` have been fully rewritten and aligned with the actual GetXAPI pay-per-call architecture, `run.py` CLI, the current knowledge base schema (`## Title`, `**Type:**`, `**Tags:**`), and `src/` codebase. The MIT `LICENSE` and a unit test suite (`tests/`) have also been added.
 
 ---
 
@@ -402,10 +388,10 @@ Change the `0.3` floor in `src/engine.py::match`. Lower = more replies (more fal
 ## 14. BACKLOG / FUTURE (from `docs/ROADMAP.md`)
 
 **Near-term:**
+- [x] Rewrite stale README/CONTRIBUTING (§12)
+- [x] Add `LICENSE` (MIT)
+- [x] Add `tests/` (unit tests for config, db, engine)
 - Myths proposed but not built: `vegans_are_preachy`, `bacon_though`, `vegan_diet_unhealthy`, `animal_testing_necessary`
-- Rewrite stale README/CONTRIBUTING (§12)
-- Add `LICENSE` (MIT claimed, file missing)
-- Add `tests/` (referenced but absent)
 - Add exponential backoff for 429s in `poster.py` (planned, not implemented)
 
 **Longer-term:**
@@ -438,15 +424,17 @@ Change the `0.3` floor in `src/engine.py::match`. Lower = more replies (more fal
 - [ ] At least 3 real replies approved and posted; output quality confirmed by owner
 - [ ] GitHub Actions cron verified running
 - [ ] Bot label added to the X account
-- [ ] README/CONTRIBUTING rewritten or removed
-- [ ] `LICENSE` added
+- [x] README/CONTRIBUTING rewritten to match working codebase
+- [x] `LICENSE` added
+- [x] Test suite added and passing
 
 ---
 
 ## 17. HANDOFF PROMPT (short form — paste into a new session)
 
-> You are resuming **Vegan Defender Bot** at `/Users/yogibairagi/Developer/vegan-defender-bot` (git repo, remote `https://github.com/Yogendra96/vegan-defender-bot.git`, branch `main`). It's a **reactive-only** X bot that replies to anti-vegan/anti-animal/anti-environment tweets with witty/socratic/fact-based responses. The full code is built and passes `ruff` + `mypy`; the knowledge base has 10 myths and 37 responses; GitHub Actions runs a scan every 4h.
+> You are resuming **Vegan Defender Bot** at `/Users/yogibairagi/Developer/vegan-defender-bot` (git repo, remote `https://github.com/Yogendra96/vegan-defender-bot.git`, branch `main`). It's a **reactive-only** X bot that replies to anti-vegan/anti-animal/anti-environment tweets with witty/socratic/fact-based responses. The full code is built and passes `ruff` + `mypy` + `pytest`; the knowledge base has 10 myths and 37 responses; GitHub Actions runs a scan every 4h.
 >
-> **Read `docs/HANDOVER.md` in full before doing anything.** Key points: (1) the blocker is credentials — `.env` has empty `GETXAPI_KEY` and `X_AUTH_TOKEN`; (2) `README.md` and `CONTRIBUTING.md` are STALE and describe a dead Twitter-API-v2 design — trust `src/` and `docs/ARCHITECTURE.md` instead; (3) never enable auto-posting until the owner reviews real replies; (4) the API provider is GetXAPI (~$0.84/mo, no URL tax) — do not switch without new pricing data.
+> **Read `docs/HANDOVER.md` in full before doing anything.** Key points: (1) the blocker is credentials — `.env` has empty `GETXAPI_KEY` and `X_AUTH_TOKEN`; (2) documentation is now fully updated and aligned with `src/`; (3) never enable auto-posting until the owner reviews real replies; (4) the API provider is GetXAPI (~$0.84/mo, no URL tax) — do not switch without new pricing data.
 >
 > **First actions:** ask the owner (a) whether to rename the repo (candidates in §13) and (b) for the GetXAPI key and X `auth_token`; then run `uv run python run.py scan` and `uv run python run.py queue` and review candidates together.
+

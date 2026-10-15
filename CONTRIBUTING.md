@@ -1,161 +1,154 @@
 # Contributing to Vegan Defender Bot
 
-Thanks for helping defend veganism, animal rights, and the environment!
+Thank you for contributing to Vegan Defender Bot! We welcome new myths, response variations, bug fixes, and feature improvements.
 
-## Quick Start
+---
 
-```bash
-# Clone the project
-git clone https://github.com/your-repo/vegan-defender-bot.git
-cd vegan-defender-bot
+## Development Setup
 
-# Set up Python environment
-uv venv
-source .venv/bin/activate
-uv pip install -e .
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Yogendra96/vegan-defender-bot.git
+   cd vegan-defender-bot
+   ```
 
-# Copy and configure environment
-cp .env.example .env
-# Edit .env with your Twitter API keys
+2. **Install dependencies:**
+   ```bash
+   uv sync
+   ```
 
-# Run the bot
-python -m vegan_defender_bot.monitor
+3. **Verify local environment:**
+   ```bash
+   bash scripts/setup.sh
+   ```
+
+---
+
+## Project Structure
+
+```
+vegan-defender-bot/
+├── .env.example          # Environment variable template
+├── CONTRIBUTING.md       # Contribution guidelines (this file)
+├── LICENSE               # MIT License
+├── README.md             # Project documentation
+├── pyproject.toml        # uv project configuration and dependencies
+├── run.py                # Unified CLI entry point (scan, queue, approve, post)
+├── docs/                 # Specifications and architectural docs
+│   ├── ARCHITECTURE.md
+│   ├── HANDOVER.md
+│   ├── RESEARCH_FINDINGS.md
+│   ├── ROADMAP.md
+│   └── SPEC.md
+├── knowledge/            # Extensible knowledge base
+│   ├── myths/            # YAML trigger definitions
+│   └── responses/        # Markdown response blocks
+├── src/                  # Application code
+│   ├── __init__.py
+│   ├── approve.py        # Interactive Rich CLI for queue review
+│   ├── config.py         # App configuration & search query definitions
+│   ├── db.py             # SQLite database manager (replies & queue)
+│   ├── engine.py         # sentence-transformers NLP matching engine
+│   ├── monitor.py        # GetXAPI tweet search & filtering
+│   └── poster.py         # GetXAPI reply posting
+└── tests/                # Automated test suite
 ```
 
-## Knowledge Base Structure
+---
 
-The knowledge base is in `knowledge/` with two subdirectories:
+## Contributing to the Knowledge Base
 
-```
-knowledge/
-├── myths/           # Trigger definitions (YAML)
-│   └── <myth_name>.yaml
-└── responses/      # Response text (Markdown)
-    └── <myth_name>.md
-```
+The knowledge base is the core of the bot's intelligence. Adding new myths or expanding responses requires adding matching pairs in `knowledge/`.
 
-## Adding a New Myth
+### 1. Myth YAML Specification (`knowledge/myths/<key>.yaml`)
 
-### Step 1: Create the Myth YAML
+Each myth file must have:
+- `key`: Unique snake_case string (must match the filename `<key>.yaml`).
+- `title`: Short human-readable title.
+- `examples`: List of attack phrases/variations for semantic similarity embedding.
+- `response_type`: List of allowed archetypes (subset of `[wit, socratic, fact, defense]`).
+- `sources`: List of URLs to scientific papers or authoritative references.
+- `enable_resp`: Boolean `true` or `false`.
 
-Create `knowledge/myths/<myth_name>.yaml`:
-
+**Example:**
 ```yaml
-key: plants_feel_pain
-title: "Plants Feel Pain"
-description: "Myth that plants Feel pain like animals"
+key: plant_agriculture_animals
+title: "Crop Deaths Argument"
 examples:
-  - "plants feel pain"
-  - "plants have feelings"
-  - "killing plants is the same as killing animals"
-response_types: [fact, socratic]
+  - "combines kill more field mice than meat"
+  - "crop harvesting kills trillions of animals"
+  - "vegans kill more field animals than pasture cattle"
+response_type: [wit, socratic, fact]
 sources:
-  - "https://peerj.com/articles-11102/"
-enable: true
+  - "https://doi.org/10.1007/s10806-018-9733-0"
+enable_resp: true
 ```
 
-### Step 2: Create the Response Markdown
+### 2. Response Markdown Specification (`knowledge/responses/<key>.md`)
 
-Create `knowledge/responses/<myth_name>.md`:
+The filename must match `<key>.md`. Separate multiple responses using `## Title` headings:
 
 ```markdown
----
-response_type: fact
----
-Plants lack nervous systems and brains—scientific consensus (PeerJ, 2019).
+## Crop death mathematics
+**Type:** fact
+**Tags:** science, agriculture
 
----
-response_type: socratic
----
-If plants felt pain, would farmers avoid harvesting crops?
+Most harvested crops feed livestock, not humans. In fact, livestock consume 70%+ of global grain and soy. Eating plants directly requires far fewer crops harvested and far fewer field deaths.
+
+Source: https://doi.org/10.1007/s10806-018-9733-0
+
+## Socratic field question
+**Type:** socratic
+**Tags:** ethics, logic
+
+If you genuinely care about field animals killed in crop harvesting, wouldn't you choose the diet that feeds plants directly to humans instead of cycling 10x more grain through livestock first?
 ```
 
-### Step 3: Test Your Addition
+### 3. Response Archetypes
+
+| Type | Intent | Tone |
+|------|--------|------|
+| `wit` | Disarm through humor | Clever, sharp, memorable |
+| `socratic` | Prompt critical thinking | A single, pointed question exposing double standards |
+| `fact` | Counter with hard science | Statistics with citations from reputable peer-reviewed sources |
+| `defense` | Stand firm on ethics | Direct moral and logical rebuttal |
+
+### 4. Testing Your Addition
+
+Verify that the NLP model correctly matches your triggers:
 
 ```bash
-python -m vegan_defender_bot.engine --test "plants feel pain"
+uv run python -c "
+from src.engine import ResponseEngine
+engine = ResponseEngine()
+match = engine.match('combines kill millions of field mice')
+print('Matched myth:', match['myth_key'], 'with confidence:', match['confidence'])
+"
 ```
 
-## Response Format
-
-### Frontmatter (Required)
-
-Each response file starts with YAML frontmatter:
-
-```yaml
 ---
-response_type: witty  # or: fact, socratic, defense
----
-```
 
-### Response Types
+## Code Quality Standards
 
-| Type | Tone | When to Use |
-|------|------|-------------|
-| witty | Sharp, clever | General teasing |
-| socratic | Question-based | Get them to think |
-| fact | Source-backed | Debunking with data |
-| defense | Direct counter | Strong counterarguments |
-
-### Multiple Responses
-
-Separate responses with `---`:
-
-```markdown
----
-response_type: witty
----
-First witty response here.
-
----
-response_type: witty
----
-Second option for variety.
-```
-
-The bot randomly selects one when multiple match the response type.
-
-## Frontmatter Fields
-
-| Field | Required | Description |
-|-------|----------|-------------|
-| response_type | Yes | One of: witty, socratic, fact, defense |
-| full_comment | No | Use full text vs first sentence only |
-| tags | No | Additional matching tags |
-
-## Coding Guidelines
-
-### Python Style
-
-- Use `ruff` for linting: `ruff check .`
-- Use `pyright` for type checking: `pyright .`
-- Run both before submitting PR
-
-### Testing
+Before committing, ensure all checks pass:
 
 ```bash
-# Run tests
-pytest tests/
+# 1. Lint with ruff
+uv run ruff check src/ run.py
 
-# Run with coverage
-pytest --cov=vegan_defender_bot tests/
+# 2. Type-check with mypy
+uv run mypy src/ run.py --ignore-missing-imports
+
+# 3. Run unit tests
+uv run pytest
 ```
 
-### Commit Messages
+---
 
-Follow [Conventional Commits](https://conventionalcommits.org):
+## Commit Guidelines
 
-```
-feat: add new myth about protein
-fix: handle rate limit errors in poster
-docs: update README with new setup steps
-```
-
-## Getting Help
-
-- Open an issue: https://github.com/your-repo/vegan-defender-bot/issues
-- Join discussions: #vegan-defender-bot on Discord
-
-## Attribution
-
-Contributors are credited in README.md and on the project site.
+We use [Conventional Commits](https://www.conventionalcommits.org/):
+- `feat: add crop deaths myth and responses`
+- `fix: handle 429 rate limit backoff in poster`
+- `docs: update setup documentation`
+- `test: add unit tests for db approval flow`

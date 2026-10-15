@@ -1,280 +1,221 @@
 # Vegan Defender Bot
 
-Automated Twitter bot that defends veganism, animal rights, and environmental causes against attacks using witty, socratic, and fact-based replies.
+A reactive Twitter/X bot that defends veganism, animal rights, and the environment against attacks using witty, socratic, and fact-based replies.
 
 ![Python](https://img.shields.io/badge/python-3.11+-blue)
+![Package Manager](https://img.shields.io/badge/package%20manager-uv-purple)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Twitter API](https://img.shields.io/badge/Twitter%20API-v2-orange)
-
-## Purpose
-
-Vegan Defender Bot detects tweets attacking veganism, animal rights, or environmental causes and replies with thoughtful, engaging responses. Bot replies **only** to attacks (never proactive), maintaining a respectful but sharp tone.
-
-Designed to stay within Twitter API free tier limits (500 posts/month).
-
-## Features
-
-- **Keyword Monitoring**: Scans for anti-vegan, anti-animal-rights, and anti-environment tweets
-- **NLP Matching**: Uses sentence transformers for semantic matching
-- **Multiple Response Types**: Witty, socratic, factual, and defensive responses
-- **Approval Queue**: Manual approval workflow (V1) for quality control
-- **Rate Limiting**: Built-in rate limiting to stay within API limits
-- **Knowledge Base**: Extensible YAML + Markdown knowledge base
-
-## Prerequisites
-
-- Python 3.11+
-- [uv](https://github.com/astral-sh/uv) (package manager)
-- [Twitter Developer Account](https://developer.twitter.com/en/portal/dashboard)
-- Twitter API keys (OAuth 1.0a User Context)
-
-## Quick Start
-
-```bash
-# 1. Clone and enter project
-git clone https://github.com/your-repo/vegan-defender-bot.git
-cd vegan-defender-bot
-
-# 2. Set up Python environment
-uv venv
-source .venv/bin/activate
-uv pip install -e .
-
-# 3. Copy environment template
-cp .env.example .env
-
-# 4. Configure your keys (see Configuration below)
-# Edit .env with your Twitter API credentials
-
-# 5. Test the setup
-python -m vegan_defender_bot.engine --test "vegans are annoying"
-```
-
-## Configuration
-
-### 1. Get Twitter API Keys
-
-1. Go to [Twitter Developer Portal](https://developer.twitter.com/en/portal/dashboard)
-2. Create a new project + app
-3. Generate OAuth 1.0a User Context keys:
-   - API Key
-   - API Secret
-   - Access Token
-   - Access Token Secret
-4. Copy keys to `.env`
-
-### 2. Environment Variables
-
-```bash
-# Required: OAuth 1.0a keys
-TWITTER_API_KEY=your_api_key
-TWITTER_API_SECRET=your_api_secret
-TWITTER_ACCESS_TOKEN=your_access_token
-TWITTER_ACCESS_TOKEN_SECRET=your_access_token_secret
-
-# Required: Your bot's Twitter username
-TWITTER_BOT_USERNAME=your_bot_username
-
-# Optional: Approval mode (auto or manual)
-APPROVAL_MODE=manual
-
-# Optional: Scan settings
-MAX_SCAN_COUNT=50
-SCAN_INTERVAL_MINUTES=15
-```
-
-### 3. Add Bot Label (Required for Compliance)
-
-Twitter requires bot accounts to have a display label. Add "bot" to your profile bio or use a Profile  [X bot label](https://help.twitter.com/en/using-x/advertising-policies#:~:text=Automated%20accounts%20must%20include%20a%20bot%20label).
-
-## Usage
-
-### Scan for Tweets
-
-```bash
-# Scan Twitter for trigger tweets
-python -m vegan_defender_bot.monitor
-```
-
-### View Approval Queue
-
-```bash
-# List pending responses
-python -m vegan_defender_bot.queue
-
-# Approve all pending
-python -m vegan_defender_bot.approve --all
-
-# Approve specific tweet
-python -m vegan_defender_bot.approve --id 1234567890
-
-# Reject specific tweet
-python -m vegan_defender_bot.reject --id 1234567890
-```
-
-### Test Response Engine
-
-```bash
-# Test with sample tweet text
-python -m vegan_defender_bot.engine --test "vegans are so preachy"
-```
-
-### View Reply History
-
-```bash
-# View all replies
-python -m vegan_defender_bot.history
-
-# View recent replies (last 10)
-python -m vegan_defender_bot.history --limit 10
-```
-
-## Project Structure
-
-```
-vegan-defender-bot/
-├── .env.example          # Environment template
-├── CONTRIBUTING.md      # Contributor guidelines
-├── README.md             # This file
-├── docs/                 # Architecture docs
-│   ├── ARCHITECTURE.md
-│   ├── ROADMAP.md
-│   └── SPEC.md
-├── knowledge/           # Knowledge base
-│   ├── myths/           # Myth/trigger definitions (YAML)
-│   │   └── <myth_name>.yaml
-│   └── responses/      # Response text (Markdown)
-│       └── <myth_name>.md
-├── vegan_defender_bot/ # Python package
-│   ├── __init__.py
-│   ├── monitor.py      # Twitter search + filtering
-│   ├── engine.py       # NLP matching + response selection
-│   ├── poster.py       # Twitter API posting
-│   ├── queue.py        # Approval queue management
-│   ├── config.py       # Configuration loading
-│   └── database.py    # SQLite reply history
-└── tests/              # Test suite
-```
-
-## Knowledge Base
-
-The bot uses a knowledge base structure adapted from AnimalSupportBot:
-
-### Adding New Myths
-
-1. Create `knowledge/myths/<myth_name>.yaml`:
-
-```yaml
-key: plants_feel_pain
-title: "Plants Feel Pain"
-examples:
-  - "plants feel pain"
-  - "plants have feelings"
-response_types: [fact, socratic]
-sources:
-  - "https://peerj.com/articles-11102/"
-enable: true
-```
-
-2. Create `knowledge/responses/<myth_name>.md`:
-
-```markdown
----
-response_type: fact
----
-Plants lack nervous systems and brains. Scientific consensus (PeerJ, 2019).
+![API Provider](https://img.shields.io/badge/API-GetXAPI-orange)
 
 ---
-response_type: socratic
+
+## Mission & Philosophy
+
+**Mission:** Defend veganism, animal rights, and the environment by replying to attack tweets with wit, Socratic questioning, and cited facts. Persuasion via psychological jiu-jitsu, **never harassment**.
+
+### Core Principles
+1. **Reactive only:** Never posts original content, never likes, retweets, follows, or DMs. Only replies to attack tweets.
+2. **Target arguments, not people:** No ad hominem attacks, insults, or harassment.
+3. **Evidence-backed:** Fact responses always cite peer-reviewed or authoritative sources (FAO, WHO, PubMed, Nature, Oxford, Harvard).
+4. **Low volume & high quality:** ~30–60 replies/month to ensure quality control, human oversight, and full ToS compliance.
+5. **Human-in-the-loop:** `APPROVAL_MODE=manual` queues replies for review before posting.
+
+### Four Response Archetypes
+
+| Type | Intent | Tone |
+|------|--------|------|
+| `wit` | Disarm with humor | Sharp, clever, slightly absurd |
+| `socratic` | Provoke reflection | A single pointed question exposing contradictions |
+| `fact` | Counter with data | Statistic + reputable source link |
+| `defense` | Direct rebuttal | Firm ethical and logical counterpunch |
+
 ---
-If plants felt pain, would farmers avoid harvesting crops?
-```
-
-3. Test: `python -m vegan_defender_bot.engine --test "plants feel pain"`
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guide.
-
-## API Limits
-
-| Tier | Posts/Month | Reads/Month |
-|------|------------|-------------|
-| Free | 500 | 100 |
-| Basic | 10,000 | 100,000 |
-
-### Staying Within Limits
-
-- **Scan interval**: 15 minutes (4 scans/hour)
-- **Max scans**: 50 tweets/run = 200/day = 6,000/month reads
-- **Replies**: 1-2/day = 30-60/month (well under 500 limit)
-
-Warning: Free tier reads limit is tight. Monitor usage in Twitter Developer Portal.
 
 ## Architecture
 
+The bot uses **GetXAPI** for pay-per-call access (~$0.84/month for ~60 replies, avoiding the official X pay-per-use $0.20 URL tax on links).
+
 ```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│  TWITTER SEARCH │────▶│ RESPONSE ENGINE │────▶│   POST REPLY    │
-│  (monitor.py)   │     │   (engine.py)    │     │   (poster.py)  │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
-         │                        │                        │
-         ▼                        ▼                        ▼
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│  triggers.yaml   │     │  knowledge/     │     │   replies.db    │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
+GetXAPI advanced_search ($0.001/call)
+   │
+   ▼
+src/monitor.py (filters: follower count, tweet age, bot keywords)
+   │
+   ▼
+src/engine.py (sentence-transformers cosine match against knowledge/)
+   │
+   ▼
+SQLite queue (status = 'pending') in data/replies.db
+   │
+   ▼
+src/approve.py (Human review via Rich CLI)
+   │
+   ▼
+src/poster.py (POST /twitter/tweet/create via GetXAPI, $0.002/call)
+   │
+   ▼
+SQLite replies (status = 'posted') in data/replies.db
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed architecture.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/HANDOVER.md](docs/HANDOVER.md) for full architectural specifications.
 
-## Known Limitations
+---
 
-- **Text-only V1**: No image/meme detection
-- **English-only**: Multi-language in future
-- **Free tier limits**: May need upgrade for higher volume
-- **No auto-follow/like**: Focus on replies only
+## Prerequisites
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for future plans.
+- **Python 3.11+**
+- **[uv](https://github.com/astral-sh/uv)** (fast Python package manager)
+- **GetXAPI Account:** Sign up at [getxapi.com](https://getxapi.com) for an API key ($0.10 free credits included).
+- **X Account `auth_token`:** Extracted from browser cookies for posting replies.
 
-## Troubleshooting
+---
 
-### "Rate limit exceeded" errors
+## Quick Start
 
-- Reduce `MAX_SCAN_COUNT` in `.env`
-- Increase `SCAN_INTERVAL_MINUTES`
+### 1. Clone & Install Dependencies
+```bash
+git clone https://github.com/Yogendra96/vegan-defender-bot.git
+cd vegan-defender-bot
 
-### "authentication failed" errors
+# Install dependencies using uv
+uv sync
+```
 
-- Verify API keys in `.env` are correct
-- Regenerate keys in Twitter Developer Portal
+### 2. Run Setup Verification
+```bash
+bash scripts/setup.sh
+```
+This checks dependencies, creates `.env` if missing, and validates the NLP sentence-transformer model loading.
 
-### "No tweets found" during testing
+### 3. Configure Credentials
+Copy `.env.example` to `.env` if not already present, and set:
+```bash
+# GetXAPI API Key (from getxapi.com)
+GETXAPI_KEY=your_getxapi_key_here
 
-- Check trigger keywords in `knowledge/myths/`
-- Verify API has search/tweet permissions
+# X auth_token cookie (DevTools → Application → Cookies → x.com → auth_token)
+X_AUTH_TOKEN=your_x_auth_token_here
 
-### Bot not replying
+# Bot settings
+BOT_USERNAME=vegan_defender_bot
+APPROVAL_MODE=manual
+```
 
-- Check `.env` has `APPROVAL_MODE=manual`
-- Run `python -m vegan_defender_bot.approve --all` to approve pending
+---
 
-## Contributing
+## CLI Usage
 
-Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for:
+All tasks are managed via the unified CLI entry point `run.py`:
 
-- Knowledge base extension guide
-- Code style guidelines
-- Testing requirements
-- Pull request process
+```bash
+# Scan X for attack tweets matching configured triggers & queue candidates
+uv run python run.py scan
+
+# View pending queue in table format
+uv run python run.py queue
+
+# Review and approve/reject queue items interactively
+uv run python run.py approve list
+uv run python run.py approve <id>
+uv run python run.py approve --all
+uv run python run.py approve reject <id>
+
+# Post approved replies
+uv run python run.py post
+```
+
+---
+
+## Knowledge Base
+
+The bot matches incoming tweets against myth definitions in `knowledge/`:
+- **`knowledge/myths/<key>.yaml`**: Defines myth key, title, example triggers, sources, and enabled response types.
+- **`knowledge/responses/<key>.md`**: Contains response blocks categorized by `## Title`, `**Type:**`, `**Tags:**`, and response text.
+
+### Available Myths (10 topics, 37+ responses)
+1. `plants_feel_pain` — Pain receptor / plant physiology myth
+2. `vegan_expensive` — Cost of plant staples vs meat
+3. `protein_myth` — Protein sources and completeness
+4. `environment_myth` — Land use, emissions, deforestation data
+5. `b12_deficiency` — B12 origins (bacterial, supplement vs livestock feed)
+6. `humans_need_meat` — Human physiology and nutritional adequacy
+7. `soy_estrogen` — Phytoestrogens vs mammalian estrogens
+8. `almond_milk_water` — Water footprint comparisons
+9. `animal_euthanasia` — Population dynamics and domestic breeding
+10. `meat_tastes_good` — Sensory pleasure vs moral weight
+
+### Adding a New Myth
+1. Add `knowledge/myths/<new_key>.yaml`:
+```yaml
+key: new_key
+title: "Myth Title"
+examples:
+  - "sample attack phrase 1"
+  - "sample attack phrase 2"
+response_type: [wit, socratic, fact]
+sources:
+  - "https://doi.org/..."
+enable_resp: true
+```
+
+2. Add `knowledge/responses/<new_key>.md`:
+```markdown
+## Response Title
+**Type:** wit
+**Tags:** humor, logic
+
+Your witty counterpoint here.
+
+## Socratic Question
+**Type:** socratic
+**Tags:** ethics
+
+Your targeted question here?
+```
+
+The engine automatically discovers all YAML/Markdown pairs upon restart.
+
+---
+
+## Configuration Reference
+
+| Environment Variable | Default | Description |
+|----------------------|---------|-------------|
+| `GETXAPI_KEY` | *(empty)* | GetXAPI Bearer authentication key |
+| `X_AUTH_TOKEN` | *(empty)* | X session `auth_token` cookie for write requests |
+| `BOT_USERNAME` | `vegan_defender_bot` | Bot handle for display |
+| `APPROVAL_MODE` | `manual` | `manual` queues replies for review; `auto` posts immediately |
+| `MAX_SCAN_COUNT` | `50` | Maximum tweets evaluated per run |
+| `SCAN_INTERVAL_MINUTES` | `15` | Default polling interval |
+| `REPLY_DB_PATH` | `data/replies.db` | Path to SQLite database |
+
+---
+
+## Automation & GitHub Actions
+
+The repository includes `.github/workflows/bot.yml` configured to run scans every 4 hours (`0 */4 * * *`).
+
+Set the following GitHub Secrets in your repository:
+- `GETXAPI_KEY`
+- `X_AUTH_TOKEN`
+
+---
+
+## Development & Code Quality
+
+```bash
+# Run linter
+uv run ruff check src/ run.py
+
+# Run static type checker
+uv run mypy src/ run.py --ignore-missing-imports
+
+# Run tests
+uv run pytest
+```
+
+---
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) file.
-
-## Credits
-
-- [AnimalSupportBot](https://github.com/veganhacktivists/animalsupportbot) - Architecture inspiration
-- [tweepy](https://github.com/tweepy/tweepy) - Twitter API Python wrapper
-- [sentence-transformers](https://github.com/UKPLab/sentence-transformers) - NLP matching
-
-## Disclaimer
-
-This bot is for educational purposes. Use at your own risk. Twitter may limit or suspend accounts that post excessively or violate their terms of service. Monitor your bot regularly and adjust behavior as needed.
+MIT License. See [LICENSE](LICENSE) for details.
