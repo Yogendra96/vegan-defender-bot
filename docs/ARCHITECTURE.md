@@ -62,7 +62,7 @@ Adapted from [AnimalSupportBot](https://github.com/veganhacktivists/animalsuppor
   - Tweets older than 24 hours
   - Accounts with < 50 followers
   - Tweets containing "bot" or "AI"
-- Stores candidate tweets in `queue.json`
+- Staging: stores candidate tweets in SQLite `queue` table (`data/replies.db`)
 
 ### 2. Response Engine (`engine.py`)
 Adapted from AnimalSupportBot's NLP matching:
@@ -87,7 +87,7 @@ Adapted from AnimalSupportBot's NLP matching:
   enable_resp: true
   ```
 - Matches tweet text to closest myth using cosine similarity
-- Selects response: full text or top N sentences (based on `full_comment` flag)
+- Selects response: random choice from allowed response archetypes
 
 ### 3. Poster (`poster.py`)
 - Posts replies via GetXAPI `tweet/create` endpoint
@@ -97,35 +97,36 @@ Adapted from AnimalSupportBot's NLP matching:
 - Logs replies to SQLite (`replies.db`)
 - Respects rate limits (exponential backoff on 429)
 
-### 4. Approval Queue (Optional UI)
-- `queue.json` stores pending responses:
-  ```json
-  [
-    {
-      "tweet_id": "123456",
-      "tweet_text": "...",
-      "auth_token": "...",
-      "response": "...",
-      "response_type": "witty",
-      "confidence": 0.89
-    }
-  ]
+### 4. Approval Queue (`src/approve.py`)
+- Stored in SQLite database `data/replies.db` (`queue` table) with fields:
+  `tweet_id`, `tweet_text`, `author_handle`, `author_followers`, `response_text`, `response_type`, `myth_key`, `confidence`, `status`, `created_at`
+- Rich CLI terminal UI:
+  ```bash
+  # View queue
+  uv run python run.py queue
+  uv run python run.py approve list
+
+  # Approve specific or all items
+  uv run python run.py approve <id>
+  uv run python run.py approve --all
+
+  # Reject an item
+  uv run python run.py approve reject <id>
   ```
-- Simple web UI (Flask/FastAPI) for approve/reject
-- Or CLI-based approval (`python approve.py --all`)
 
 ### 5. Knowledge Base (`knowledge/`)
 Same structure as AnimalSupportBot:
 - **myths/**: YAML files with trigger keywords, sources, metadata
-- **responses/**: Markdown files with actual response text
-- Easy to extend: add new YAML + MD file, bot picks it up
+- **responses/**: Markdown files with actual response text blocks
+- Easy to extend: add new YAML + MD file, bot automatically loads them
 
 ## Data Flow
-1. **Monitor** scans GetXAPI → finds tweet matching "vegans are preachy"
-2. **Engine** matches tweet to `vegans_preaching.yaml` myth
-3. **Engine** selects response from `vegans_preaching.md` (random sentence or full text)
-4. **Queue** adds response to `queue.json` (if approval enabled)
-5. **Poster** posts reply via GetXAPI `tweet/create` with `reply_to_tweet_id` → logs to `replies.db`
+1. **Monitor** scans GetXAPI → finds tweet matching attack query
+2. **Engine** matches tweet text against myth triggers using semantic embeddings
+3. **Engine** selects response from response markdown (matching allowed archetype)
+4. **Queue** adds response to SQLite `queue` table with status `pending`
+5. **Human** reviews and approves queue candidates via `run.py approve`
+6. **Poster** posts reply via GetXAPI `tweet/create` with `reply_to_tweet_id` → updates SQLite records to `posted`
 
 ## Rate Limit Handling
 - GetXAPI: No documented rate limits (pay-per-call model)

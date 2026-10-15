@@ -1,6 +1,6 @@
 # Vegan Defender Bot — TOTAL HANDOVER
 
-**Version:** 2.0 (definitive) · **Date:** 2026-10-15 · **Repo commit:** `f261a4e` (+ this doc)
+**Version:** 2.1 (definitive) · **Date:** 2026-10-15 · **Repo commit:** `88ca3e1`
 **Purpose:** A complete, self-contained briefing. A fresh agent should be able to resume this project using ONLY this document.
 
 ---
@@ -8,10 +8,10 @@
 ## 0. TL;DR FOR THE NEXT AGENT
 
 - This is a **reactive** Twitter/X bot that replies to anti-vegan / anti-animal / anti-environment tweets with witty, socratic, and fact-based responses.
-- **The entire codebase is built and works locally.** NLP engine verified, lint clean, types clean, setup script passes, repo pushed.
+- **The entire codebase is built, tested, and works locally.** NLP engine verified, unit tests passing (`pytest` 6/6), lint clean (`ruff`), types clean (`mypy`), setup script passes, repo pushed.
 - **The ONLY blocker to going live is credentials:** a GetXAPI key and an X `auth_token`, neither of which is in `.env` yet.
 - **Do not touch the poster path until the owner reviews at least one batch of real replies.** `APPROVAL_MODE=manual` is intentional.
-- **Beware: `README.md` and `CONTRIBUTING.md` are STALE** (they describe an abandoned Twitter-API-v2/tweepy design). Trust `docs/ARCHITECTURE.md`, `docs/SPEC.md`, and the actual `src/` code instead. See §12.
+- **Documentation and tests are completely aligned:** `README.md`, `CONTRIBUTING.md`, `LICENSE` (MIT), and `tests/` all reflect the modern GetXAPI and `run.py` architecture.
 
 ---
 
@@ -56,7 +56,7 @@
 | Local project path | `/Users/yogibairagi/Developer/vegan-defender-bot` |
 | Git remote (origin) | `https://github.com/Yogendra96/vegan-defender-bot.git` |
 | Branch | `main` |
-| Commits | `ca2eb37` scaffold → `f261a4e` handover doc |
+| Commits | `ca2eb37` scaffold → `f261a4e` handover doc → `082744f` total handover → `88ca3e1` docs & tests |
 | Visibility | **PUBLIC** |
 | Platform | macOS (darwin), Apple Silicon |
 | Python | 3.12 (managed by uv) |

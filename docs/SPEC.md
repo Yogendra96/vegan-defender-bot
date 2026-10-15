@@ -146,17 +146,18 @@ reply = requests.post(
 ```
 
 ## Tech Stack
-- **Language**: Python (user preference for uv package manager)
-- **API Client**: `requests` (direct REST) or GetXAPI MCP
-- **NLP Matching**: `sentence-transformers` (nearest neighbor classification)
-- **Scheduling**: `python-crontab` or GitHub Actions (free)
-- **Storage**: JSON for response database, SQLite for reply history
+- **Language**: Python (managed with `uv`)
+- **API Client**: `requests` (direct REST to GetXAPI)
+- **NLP Matching**: `sentence-transformers` (`all-MiniLM-L6-v2` cosine similarity)
+- **Scheduling**: GitHub Actions cron workflow (`.github/workflows/bot.yml`)
+- **Storage**: YAML + Markdown for knowledge base, SQLite for reply history and staging queue (`data/replies.db`)
+- **Testing & Quality**: `pytest`, `ruff`, `mypy`
 
 ## Approval Flow (V1)
 1. Bot detects trigger tweet (via GetXAPI `advanced_search`)
 2. Generates response (NLP match + random selection from knowledge base)
-3. Adds to approval queue (local JSON file or simple web UI)
-4. User reviews + approves/rejects
+3. Adds to approval queue (SQLite `queue` table in `data/replies.db`)
+4. User reviews + approves/rejects via Rich terminal CLI (`uv run python run.py approve`)
 5. Approved responses posted (via GetXAPI `tweet/create` with `reply_to_tweet_id`)
 
 ## Future Considerations
